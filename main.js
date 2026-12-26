@@ -37,7 +37,6 @@ function pendingView(){
   const badge=mine?tr('Held for ','暫留給 ')+first(owner)+' '+countdown(me):tr('Waitlist','候補')+' #'+(me.waiting.indexOf(owner)+1)+' · '+first(owner);
   row.innerHTML='<div><b>'+badge+'</b><span>'+describe(me)+'</span></div><div class="taskBtns">'+
     (mine&&draft?.key!==me.key?'<button id="reviewHold">'+tr('Review','查看')+'</button>':'')+
-    (me.booking&&!mine?'<button id="staffCancel">'+tr('Staff · Cancel booking','職員取消預約')+'</button>':'')+
     '<button id="withdraw">'+(mine?tr('Release','放棄暫留'):tr('Leave','退出候補'))+'</button></div>';
 }
 function handleUpdates(){
@@ -112,7 +111,6 @@ function showHold(s){
   if(!s||!isMine(s))return;
   changeView(s.branch,s.day,s.hour);
   $('book')?.focus({preventScroll:true});
-  $('book')?.scrollIntoView({block:'nearest'});
 }
 function moveTo(s,target){
   moving=null;
@@ -198,9 +196,6 @@ function language(){
     showSchema:tr('Data model','資料模型'),injectText:tr('Fail first write','首筆回滾')
   };
   for(const [id,value] of Object.entries(labels))$(id).textContent=value;
-  $('fiction').textContent=tr('Fictional bookings · Hong Kong time','模擬預約 · 香港時間');
-  $('film').textContent=tr('Watch walkthrough ↗','觀看示範影片 ↗');
-  $('film').href='https://nc-s.github.io/booking-engine/film.html?lang='+document.documentElement.lang;
   const back=document.querySelector('.projects');
   back.href='https://nc-s.github.io/?lang='+document.documentElement.lang+'#projects';
   back.title=tr('Back to NC-s projects','返回 NC-s 作品集');
@@ -307,11 +302,6 @@ function cancel(s){
     notes={canceled:true,offered:!draft};
   }else notes=null;
   render();
-  if(isMine(db.pending(owner))) {
-    const next=$('reviewHold') || $('book');
-    next?.focus({preventScroll:true});
-    $('pending').scrollIntoView({block:'nearest'});
-  }
 }
 function details(s){
   const r=s.booking, own=owner===r.owner;
@@ -668,10 +658,6 @@ document.addEventListener('click',event=>{
   }
   else if(button.id==='hold'&&draft){db.request(draft,owner);notes=null;render();query='#book'}
   else if(button.id==='reviewHold'){showHold(db.pending(owner))}
-  else if(button.id==='staffCancel'){
-    const pending=db.pending(owner);
-    if(pending?.booking)details(pending);
-  }
   else if(button.id==='withdraw'){db.withdraw(owner);render();query='#hold'}
   else if(button.id==='stopMove'){moving=null;render()}
   else if(button.id==='book'){submit(false);query='#move'}

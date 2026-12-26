@@ -429,9 +429,3 @@ td button:has(.qBadge) span{max-width:calc(100% - 12px)}
   .ledger li:nth-child(n+3) { animation-delay:.14s; }
   @keyframes enter { from { opacity:.6; transform:translateY(4px); } }
 }
-
-.film-links { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:16px 0 30px; color:var(--sub); border-top:1px solid var(--edge); font-size:14px; }
-.film-links a { color:#963715; font-weight:600; text-underline-offset:4px; padding-block:8px; }
-#pending:not([hidden]),.taskBtns {flex-wrap:wrap}
-#staffCancel {color:#963715;border-color:#e7bba6}
-@media(max-width:650px){.taskBtns button{min-height:44px;white-space:normal}}
