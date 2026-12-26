@@ -1,27 +1,23 @@
 # Sunroom · Booking Engine
 
-[Try the booking conflict](https://nc-s.github.io/booking-engine/?lang=en#conflict) · [繁中示範](https://nc-s.github.io/booking-engine/?lang=zh-Hant#conflict) · [Watch the walkthrough](https://nc-s.github.io/booking-engine/film.html) · [Explore the data model](https://nc-s.github.io/booking-engine/#schema)
+[Open the guest and staff calendar](https://nc-s.github.io/booking-engine/) · [Watch the original walkthrough](https://nc-s.github.io/booking-engine/film.html)
 
-**One slot, three guests, one confirmation.** Resend the winning request, cancel the booking as a staff member and give the next guest 60 seconds to accept.
+[Run the conflict test](https://nc-s.github.io/booking-engine/?lang=en#conflict) · [繁中示範](https://nc-s.github.io/booking-engine/?lang=zh-Hant#conflict) · [Explore the data model](https://nc-s.github.io/booking-engine/#schema)
 
-[Booking rules](engine.js) · [Transaction tests](transactions.test.js) · [Browser checks](browser.cjs) · [Run the suite](#verify-locally)
+What happens when several people book the same studio at the same time? Sunroom lets you choose the arrival order and follow each request through a shared calendar. The reservations, studios and guests are fictional. The simulation runs entirely in one browser tab and resets on reload.
 
-![The staff calendar and guest view show one booking after three guests request the same time.](docs/conflict.webp)
+![Sunroom shows the winning request, two rejected writes and the shared calendar.](docs/conflict.webp)
 
-The studios, guests and bookings are fictional examples. This bilingual browser simulation uses an in-memory calendar and resets on reload. No registration, payment or network access is required.
+## Try a failure and a retry
 
-## Try a handover
-
-1. Open [the conflict scenario](https://nc-s.github.io/booking-engine/?lang=en#conflict). Every guest read the same version of the slot. Robin's write changes the version and blocks the other two requests.
-2. Select **Resend**. The original receipt comes back. Open **Audit log** to check the slot version, then return to **Conflict test**.
-3. Select **Join waitlist · Alex**, then **Staff · Cancel booking** and **Release slot**. Alex gets a 60-second offer. Select **Review** and confirm the time. Both calendars now show Alex.
-4. Reset the simulation. Choose eight guests, select **Fail first write** and run the test. Expect one rollback, one confirmation and six rejected requests.
-
-**繁中操作**　開啟[搶位測試](https://nc-s.github.io/booking-engine/?lang=zh-Hant#conflict)，重送原有請求，核對收據。讓 Alex 加入候補，再選「職員取消預約」及「釋出時段」。Alex 可於 60 秒內查看及確認時段。所有人物、分店及預約均為虛構。
+1. Open the conflict test. Three guests have already read the same open slot. One write changes its version. The other two requests are stale.
+2. Choose eight guests, select **Fail first write** and run again. The first write rolls back, the second commits and six requests are rejected. Both the old booking and its waiting list survive a failed move.
+3. Press **Resend** beside the winning request ID. The request retrieves its original receipt without a second write. **Audit log** shows the version the guest read and the version after each attempt.
+4. Join the waitlist as a guest who missed out. Select **Staff · Cancel booking**, then **Release slot**. The guest at the front of the queue gets a 60-second hold. Select **Review** to confirm the new booking. The original receipt stays in the audit log.
 
 ## How it works
 
-[The engine](engine.js) owns the booking rules and state. [The controller](main.js) handles button presses, keyboard input, drag-and-drop and timers. [The calendar](calendar.js) renders a guest view and a staff view from the same snapshots. Staff can manage bookings made by extra guests in a race.
+The [booking engine](./engine.js) runs independently of the [interface](./main.js). Two guest views and the staff calendar share the same in-memory state. Extra participants in a race are simulated guests whose bookings can be managed in the staff calendar.
 
 - **Concurrent drafts.** The simulator takes all snapshots before processing any writes. It serialises the writes in the selected order. This makes contention reproducible without network timing or a database server.
 - **Version checks.** A change to the slot increments its version, so a stale request cannot reclaim it even after cancellation. Reset advances the simulation epoch to invalidate outstanding drafts.
@@ -44,32 +40,20 @@ erDiagram
 
 A slot is identified by studio, day and hour. A booking and a hold are mutually exclusive. Queue order determines who receives the next offer. A replay adds an audit event against the same request.
 
-## Verify locally
+## Run the tests
 
-Open [index.html](index.html) in a browser or generate one self-contained page with `node build.cjs > sunroom.html`. Either version works offline. The hosted walkthrough and portfolio links open external pages only when selected.
-
-The engine suite uses Node.js built-ins. The full browser suite needs Playwright and Chromium. The reference run used Node.js 24.24.0, Playwright 1.62.1 and Chromium 158.0.8127.0.
-
-Install browser tooling once from this directory. If you already have Chromium, set `CHROME` to its executable path and skip the second command.
+From this directory, use a recent Node.js release with the built-in test runner. No additional packages are required.
 
 ```sh
-npm install --no-save --package-lock=false playwright@1.62.1
-npx playwright install chromium
+node --test *.test.js
 ```
 
-Run all checks with one command.
+[Bookings](./bookings.test.js) · [Conflicts](./race.test.js) · [Holds and queues](./state.test.js) · [Transactions and retries](./transactions.test.js)
 
-```sh
-node verify.cjs
-```
+## Browser verification
 
-| Suite | Reference run | What it checks |
-| --- | --- | --- |
-| [Bookings](bookings.test.js), [conflicts](race.test.js), [queues](state.test.js) and [transactions](transactions.test.js) | 36 passed | Version checks, saved receipts, exact hold expiry and rollback of a failed move |
-| [Offline browser](browser.cjs) | 6 passed | Source and standalone pages, each at 1320, 390 and 320 pixels. Includes bilingual controls, waitlist handover and an eight-guest race |
+Run `node build.cjs > sunroom.html` to generate a standalone browser page. The script embeds the styles, language switch, calendar, interface and two illustrations. Refresh to reset the fictional data.
 
-For engine tests only, run `node --test`. To inspect the generated page independently, run `node browser.cjs sunroom.html`.
+For a local check, run `python3 -m http.server 8080 --bind 127.0.0.1` in this directory and visit [the local conflict scenario](http://127.0.0.1:8080/sunroom.html?lang=en#conflict). To exercise the bilingual workflow automatically with Playwright installed, use `node browser.cjs sunroom.html`. Set `CHROME` to a Chromium executable if needed.
 
-## Scope
-
-A single writer processes all attempts in a chosen order. This makes failures repeatable. A live multi-user service would also need database concurrency controls, durable receipts and server-side hold expiry.
+The browser check runs at 1320, 390 and 320 pixels. It verifies a replay, waitlist promotion, the replacement booking, the audit trail and an eight-way race with one failed write. The engine suite covers expiry with a controlled clock.
