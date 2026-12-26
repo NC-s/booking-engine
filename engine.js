@@ -2,6 +2,7 @@
 // Multiple guests take snapshots together. The writer processes those snapshots in order.
 (function (root) {
   'use strict'
+  // All venue names, guest names and bookings below are fictional fixtures.
   const branches = [
     { name: 'Sheung Wan', studio: 'The Loft', price: 480 },
     { name: 'Wan Chai', studio: 'The Atrium', price: 560 },
