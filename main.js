@@ -282,7 +282,7 @@
       sim: tr('Local simulation', '本機模擬'),
       guestLabel: tr('Guest booking', '顧客預約'),
       staffLabel: tr('Staff calendar', '員工日曆'),
-      timezone: tr('Hong Kong time', '香港時間'),
+      timezone: tr('Sample week · HKT', '示範週 · 香港時間'),
       studioLabel: tr('Private studio rental', '私人攝影室租用'),
       duration: tr('60 minutes', '60 分鐘'),
       lang: tr('繁中', 'EN'),
@@ -688,7 +688,7 @@
   function scenarioView() {
     const next = target();
     $('race').disabled = !next;
-    $('slotLabel').textContent = next ? (draft ? '' : tr('Next · ', '下次 · ')) + describe(next) + ' HKT' : tr('Choose a free time', '請選擇空檔');
+    $('slotLabel').textContent = next ? tr('Sample slot · ', '示範時段 · ') + describe(next) + ' HKT' : tr('Choose a free time', '請選擇空檔');
     let hint = tr('Select an open time in the calendar below.', '請在下方日曆選取可預約的時段。');
     if (draft?.hold) {
       hint = tr('Release your hold to test competing requests.', '請先放棄暫留，再模擬預約衝突。');
@@ -758,10 +758,10 @@
       '<div class="erd"><div class="spine">' + entity('Studio','攝影室','studio_id · PK') +
       line('1 → N') + entity('Slot','時段','slot_id · PK<br>studio_id · FK<br>day, hour, version') +
       '</div><div class="leaves">' + cells.map((card,i) => '<div>' + line(i === 2 ? '1 → N' : '1 → 0..1') + card + '</div>').join('') +
-      '</div><div class="trail">' + entity('Request','請求','guest_id + key · PK<br>slot_id · FK<br>payload, receipt') +
-      line('1 → N') + entity('Audit event','審計事件','sequence · PK<br>slot_id · FK<br>request_key?, event') +
-      '</div></div><p>' + tr('Each studio has one slot per date and hour. A slot can have one booking or one hold. Queue positions are unique per slot. A request can appear in multiple audit events when replayed.',
-      '每間攝影室按日期和小時分配時段，每個時段最多有一筆預約或暫留。每個候補名次只屬一人。重送同一筆請求會產生多筆審計事件。') + '</p>'
+      '</div><div class="trail">' + entity('Request','請求','guest_id + request_key · PK<br>slot_id · FK<br>payload, receipt') +
+      line('0..1 → N') + entity('Audit event','審計事件','sequence · PK<br>slot_id · FK<br>guest_id, request_key?<br>event') +
+      '</div></div><p>' + tr('Each studio has one slot per date and hour. A slot can have one booking or one hold. Queue positions are unique per slot. Match a saved request by guest_id and request_key together. Two guests can use the same key. A rollback can leave an event without a saved receipt.',
+      '每間攝影室按日期和小時分配時段，每個時段最多有一筆預約或暫留。每個候補名次只屬一人。兩位顧客可用相同的請求編號，須同時核對 guest_id 和 request_key 才能找到已保存的請求。回滾後可有審計紀錄而沒有收據。') + '</p>'
   }
 
   let consoleMode = 'conflict';
