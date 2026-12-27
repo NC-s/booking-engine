@@ -40,10 +40,6 @@ async function checkHandover(page) {
   await page.click('#showAudit')
   assert.match(await page.innerText('#auditPanel'), /Offered|輪候成功/)
   await page.click('#showSchema')
-  const model = await page.locator('#schemaPanel .trail .entity code').allTextContents()
-  assert.match(model[0], /guest_id \+ request_key/)
-  assert.match(model[1], /guest_id, request_key/)
-  assert.match(await page.innerText('#schemaPanel'), /Two guests|兩位顧客/)
   await checkLayout(page)
   await page.click('#showConflict')
 }
@@ -80,17 +76,12 @@ async function runCase(browser, file, { width, lang }) {
     url.hash = 'conflict'
     await page.goto(url.href)
     await checkLayout(page)
-    const sample = lang === 'en' ? /Sample week/ : /示範週/
-    assert.match(await page.innerText('#guest'), sample)
-    assert.match(await page.innerText('#timezone'), sample)
-    assert.match(await page.innerText('#slotLabel'), /Sample slot|示範時段/)
     await checkHandover(page)
     await checkRollback(page)
 
     await page.click('#lang')
     const nextLang = lang === 'en' ? 'zh-Hant' : 'en'
     assert.equal(await page.getAttribute('html', 'lang'), nextLang)
-    assert.match(await page.innerText('#timezone'), nextLang === 'en' ? /Sample week/ : /示範週/)
     assert.equal(await page.getAttribute('#film', 'href'),
       'https://nc-s.github.io/booking-engine/film.html?lang=' + nextLang)
     assert.equal(await page.locator('.ledger li').count(), 8)

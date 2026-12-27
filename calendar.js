@@ -117,7 +117,7 @@ function createCalendar({ db, tr, time, branchName, dayLabel, weekday, num, firs
     const hold = db.pending(owner) ? '' : `<button id="hold" ${disabled}>${clockIcon}${tr('Hold 60s', '暫留 60 秒')}</button>`
     const keep = editing ? `<button class="quiet" id="keep">${tr('Keep current booking', '保留目前預約')}</button>` : ''
     byId('guest').innerHTML = `${previous}
-      <div class="row">${tr('Sample week · Dec 2026', '示範週 · 2026 年 12 月')}${weekControls}</div>
+      <div class="row">${tr('December 2026', '2026 年 12 月')}${weekControls}</div>
       <div class="days">${dates.join('')}</div>
       <div>
         <div class="row">${selectTime}<small>${count}${tr(' available', ' 個空檔')}</small></div>

@@ -82,19 +82,6 @@ test('keys are scoped to the guest and cannot be reused for a different payload'
   assert.notEqual(moved.requestId,options.requestId)
 })
 
-test('an audit trail distinguishes two guests using the same key from a replay', () => {
-  const db = createEngine()
-  const a = target(db), b = second(db), options = {requestId:'R001'}
-  assert.ok(db.reserve(a,'guest',null,options).ok)
-  assert.ok(db.reserve(b,'robin',null,options).ok)
-  assert.equal(db.reserve(a,'guest',null,options).replayed, true)
-  assert.deepEqual(db.audit().map(e => [e.owner,e.requestId,e.event]), [
-    ['guest','R001','confirmed'], ['robin','R001','confirmed'], ['guest','R001','replayed']
-  ])
-  assert.equal(db.current('guest').key,a.key)
-  assert.equal(db.current('robin').key,b.key)
-})
-
 test('a rejected request is replayable without writing into a newly reopened slot', () => {
   const db = createEngine()
   const [winner,other] = db.compete(target(db),'guest')

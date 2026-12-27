@@ -8,7 +8,7 @@
 
 ![The staff calendar and guest view show one booking after three guests request the same time.](docs/conflict.webp)
 
-The studios, guests and bookings are fictional. The calendar always shows 7–27 December 2026 in Hong Kong time so you can repeat the same conflict on any date. This bilingual browser simulation uses an in-memory calendar and resets on reload. No registration, payment or network access is required.
+The studios, guests and bookings are fictional examples. This bilingual browser simulation uses an in-memory calendar and resets on reload. No registration, payment or network access is required.
 
 ## Try a handover
 
@@ -44,8 +44,6 @@ erDiagram
 
 A slot is identified by studio, day and hour. A booking and a hold are mutually exclusive. Queue order determines who receives the next offer. A replay adds an audit event against the same request.
 
-**Why two identifiers?** Alex and Robin can both send `R001`. The [engine](engine.js) stores the result under the pair `(guest_id, request_key)`. Replaying Alex’s request cannot return Robin’s receipt. Audit events keep the guest and, where applicable, the request key. A rolled-back attempt leaves a log entry without a committed receipt, so the diagram shows an optional association. [Run the regression test](transactions.test.js) to see both guests book and Alex retry.
-
 ## Verify locally
 
 Open [index.html](index.html) in a browser or generate one self-contained page with `node build.cjs > sunroom.html`. Either version works offline. The hosted walkthrough and portfolio links open external pages only when selected.
@@ -67,7 +65,7 @@ node verify.cjs
 
 | Suite | Reference run | What it checks |
 | --- | --- | --- |
-| [Bookings](bookings.test.js), [conflicts](race.test.js), [queues](state.test.js) and [transactions](transactions.test.js) | 37 passed | Guest-scoped keys, version checks, saved receipts, exact hold expiry and rollback of a failed move |
+| [Bookings](bookings.test.js), [conflicts](race.test.js), [queues](state.test.js) and [transactions](transactions.test.js) | 36 passed | Version checks, saved receipts, exact hold expiry and rollback of a failed move |
 | [Offline browser](browser.cjs) | 6 passed | Source and standalone pages, each at 1320, 390 and 320 pixels. Includes bilingual controls, waitlist handover and an eight-guest race |
 
 For engine tests only, run `node --test`. To inspect the generated page independently, run `node browser.cjs sunroom.html`.
